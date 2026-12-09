@@ -73,6 +73,7 @@ Parses the output of the BIRD Routing Daemon's `birdc show ospf state` command i
 ## Output Format
 
 The output format is detailed using [JSON Schema](https://json-schema.org/) in `src/bird_parser/output_schema.json`
+Network link IDs are preserved as printed by BIRD, including bracketed IPv4 addresses such as `[10.69.13.40]`.
 
 ## Usage
 

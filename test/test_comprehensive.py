@@ -1,5 +1,10 @@
+import json
+import os
+
 import pytest
+from jsonschema import validate
 from bird_parser.parse_bird_output import parse_ospf_state_all
+
 
 SIMPLE_INPUT = """BIRD 1.6.8 ready.
 
@@ -34,6 +39,26 @@ area 1.1.1.1
 		external 10.70.174.0/24 metric 20
 
 """
+
+
+def test_bracketed_ipv4_network_link_passes_schema_validation():
+    input_text = """BIRD 1.6.8 ready.
+
+area 0.0.0.0
+	router 10.69.10.57
+		network [10.69.13.40] metric 10
+"""
+    parsed_object = parse_ospf_state_all(input_text)
+    schema_path = os.path.join(
+        os.path.dirname(__file__), "../src/bird_parser/output_schema.json"
+    )
+
+    with open(schema_path) as schema_file:
+        validate(parsed_object, json.load(schema_file))
+
+    assert parsed_object["areas"]["0.0.0.0"]["routers"]["10.69.10.57"]["links"][
+        "network"
+    ] == [{"id": "[10.69.13.40]", "metric": 10}]
 
 
 def test_parse_comprehensive():
